@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cosmic Code Lyrics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Canvas Latar Belakang Kosmik (Nebula, Bintang, Meteor, Partikel) -->
+  <canvas id="cosmicCanvas"></canvas>
+
+  <!-- Lapisan Cahaya Nebula Ambient -->
+  <div class="nebula-glow glow-1"></div>
+  <div class="nebula-glow glow-2"></div>
+
+  <!-- Layar Pembuka (Agar Autoplay Audio Berjalan Lancar di Semua Browser) -->
+  <div id="startOverlay" class="start-overlay">
+    <div class="start-card">
+      <div class="orbit-spinner">
+        <span></span>
+      </div>
+      <p class="start-subtitle">SYSTEM READY // COSMIC_AUDIO_SYNC</p>
+      <button id="launchBtn" class="launch-btn">
+        <span class="btn-dot"></span>
+        Mulai Perjalanan
+      </button>
+    </div>
+  </div>
+
+  <!-- Panggung Utama dengan Kamera Otomatis (Auto-Pan & Auto-Scroll) -->
+  <main id="viewport" class="viewport">
+    <div id="cameraRig" class="camera-rig">
+      <div id="codeContainer" class="code-container"></div>
+    </div>
+  </main>
+
+  <!-- Kontrol Minimalis di Bagian Bawah -->
+  <footer id="hudControls" class="hud-controls hidden">
+    <button id="playPauseBtn" class="hud-btn" aria-label="Play atau Pause">❚❚</button>
+    <div class="progress-wrapper">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+    <span id="timeDisplay" class="time-display">00:00</span>
+    <button id="restartBtn" class="hud-btn" aria-label="Ulangi dari awal">↻</button>
+  </footer>
+
+  <!-- File Audio Utama -->
+  <audio id="bgAudio" src="lagu1.mp3" preload="auto"></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
