@@ -1,0 +1,340 @@
+:root {
+  --bg-void: #04030c;
+  --text-dim: rgba(210, 218, 255, 0.25);
+  
+  /* Palet Warna Teks Sintaks Kosmik */
+  --tok-obj: #38bdf8;      /* Biru Cyan Cerah */
+  --tok-method: #facc15;   /* Emas Bintang */
+  --tok-punct: #94a3b8;    /* Abu-abu Kosmik */
+  --tok-str1: #34d399;     /* Hijau Aurora */
+  --tok-key: #f472b6;      /* Merah Muda Nebula */
+  --tok-str2: #c084fc;     /* Ungu Galaksi */
+  --tok-cursor: #fb7185;   /* Kursor Plasma */
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-void);
+  font-family: 'Fira Code', monospace;
+  color: #f8fafc;
+  user-select: none;
+}
+
+/* Canvas Galaksi */
+#cosmicCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Cahaya Nebula Halus */
+.nebula-glow {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(110px);
+  opacity: 0.28;
+  z-index: 1;
+  pointer-events: none;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+}
+
+.glow-1 {
+  width: 48vw;
+  height: 48vw;
+  top: -12%;
+  left: -10%;
+  background: radial-gradient(circle, #4f46e5, transparent 70%);
+}
+
+.glow-2 {
+  width: 45vw;
+  height: 45vw;
+  bottom: -15%;
+  right: -8%;
+  background: radial-gradient(circle, #db2777, transparent 70%);
+}
+
+/* Overlay Awal */
+.start-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 3, 12, 0.78);
+  backdrop-filter: blur(12px);
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s ease;
+}
+
+.start-overlay.fade-out {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.start-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.orbit-spinner {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(56, 189, 248, 0.25);
+  position: relative;
+  animation: spinOrbit 5s linear infinite;
+}
+
+.orbit-spinner span {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 14px #38bdf8, 0 0 28px #c084fc;
+}
+
+@keyframes spinOrbit {
+  to { transform: rotate(360deg); }
+}
+
+.start-subtitle {
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  color: #94a3b8;
+}
+
+.launch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  background: rgba(15, 12, 41, 0.75);
+  color: #f8fafc;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 0 25px rgba(139, 92, 246, 0.25);
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.launch-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  border-color: #38bdf8;
+  box-shadow: 0 0 35px rgba(56, 189, 248, 0.45);
+}
+
+.btn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 10px #34d399;
+}
+
+/* Viewport & Kamera Otomatis */
+.viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.camera-rig {
+  position: absolute;
+  left: 14vw;
+  top: 48vh;
+  will-change: transform;
+  /* Transisi sangat mulus mengikuti kursor */
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.code-container {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+/* Gaya Tiap Baris Kode Lirik */
+.code-line {
+  font-size: clamp(1.15rem, 2.3vw, 1.85rem);
+  font-weight: 500;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(0px);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.75s ease;
+}
+
+.code-line.active {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0px);
+}
+
+/* Efek kedalaman seperti di video untuk baris yang sudah lewat */
+.code-line.past-1 {
+  opacity: 0.42;
+  filter: blur(1.4px);
+}
+
+.code-line.past-2 {
+  opacity: 0.18;
+  filter: blur(3px);
+}
+
+.code-line.past-3 {
+  opacity: 0.05;
+  filter: blur(5px);
+}
+
+/* Warna-warni Token Sintaks dengan Efek Glow */
+.tok-obj {
+  color: var(--tok-obj);
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+}
+
+.tok-method {
+  color: var(--tok-method);
+  text-shadow: 0 0 14px rgba(250, 204, 21, 0.4);
+}
+
+.tok-punct {
+  color: var(--tok-punct);
+}
+
+.tok-str1 {
+  color: var(--tok-str1);
+  text-shadow: 0 0 14px rgba(52, 211, 153, 0.4);
+}
+
+.tok-key {
+  color: var(--tok-key);
+  text-shadow: 0 0 14px rgba(244, 114, 182, 0.45);
+}
+
+.tok-str2 {
+  color: var(--tok-str2);
+  text-shadow: 0 0 18px rgba(192, 132, 252, 0.55);
+}
+
+/* Kursor Ketik Bercahaya */
+.typing-cursor {
+  display: inline-block;
+  width: 11px;
+  height: 1.25em;
+  vertical-align: -0.22em;
+  margin-left: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fb7185, #c084fc);
+  box-shadow: 0 0 14px #fb7185, 0 0 26px rgba(251, 113, 133, 0.65);
+  animation: cursorPulse 0.85s ease-in-out infinite alternate;
+}
+
+@keyframes cursorPulse {
+  from { opacity: 0.75; transform: scaleY(0.95); }
+  to   { opacity: 1; transform: scaleY(1.05); }
+}
+
+/* Kontrol HUD Minimalis */
+.hud-controls {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(10, 9, 28, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  backdrop-filter: blur(10px);
+  opacity: 0.45;
+  transition: opacity 0.35s ease;
+}
+
+.hud-controls:hover {
+  opacity: 1;
+}
+
+.hud-controls.hidden {
+  display: none;
+}
+
+.hud-btn {
+  background: none;
+  border: none;
+  color: #e2e8f0;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 4px 6px;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.hud-btn:hover {
+  color: #38bdf8;
+  transform: scale(1.12);
+}
+
+.progress-wrapper {
+  width: 150px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.progress-bar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #c084fc, #fb7185);
+  border-radius: 999px;
+  transition: width 0.15s linear;
+}
+
+.time-display {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  min-width: 38px;
+}
+
+@media (max-width: 640px) {
+  .camera-rig {
+    left: 8vw;
+  }
+  .code-line {
+    font-size: 1.05rem;
+  }
+  .progress-wrapper {
+    width: 100px;
+  }
+}
